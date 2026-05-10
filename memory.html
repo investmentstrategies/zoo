@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>Vacht Memory</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #dff6ff, #fff7d6, #eaffdf);
+  color: #0c2d4a;
+}
+
+.app {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.terug-knop {
+  border: none;
+  border-radius: 12px;
+  padding: 12px 22px;
+  background: #005b79;
+  color: white;
+  font-size: 22px;
+  font-weight: bold;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+  cursor: pointer;
+}
+
+.header {
+  text-align: center;
+  margin-top: 8px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 46px;
+}
+
+.header p {
+  margin: 8px 0 12px;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.level-zone {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.level-knop {
+  border: 3px solid #005b79;
+  border-radius: 14px;
+  padding: 12px 28px;
+  background: white;
+  color: #005b79;
+  font-size: 23px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.level-knop.actief {
+  background: #005b79;
+  color: white;
+}
+
+.scorebar {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.score {
+  min-width: 170px;
+  background: white;
+  border-radius: 12px;
+  padding: 8px 18px;
+  font-size: 28px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.score.juist {
+  border: 2px solid #16a034;
+  color: #11882c;
+}
+
+.score.fout {
+  border: 2px solid #ff1f2d;
+  color: #e11422;
+}
+
+.score span {
+  margin-left: 14px;
+  font-size: 34px;
+}
+
+.spelkaart {
+  background: white;
+  border-radius: 24px;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.16);
+  padding: 18px;
+}
+
+.opdracht {
+  text-align: center;
+  font-size: 30px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.feedback {
+  text-align: center;
+  min-height: 38px;
+  font-size: 28px;
+  font-weight: bold;
+  margin-bottom: 14px;
+}
+
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.memory-card {
+  background: white;
+  border: 3px solid #111;
+  border-radius: 18px;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(0,0,0,0.14);
+  transition: 0.15s ease;
+  padding: 0;
+  min-height: 270px;
+  position: relative;
+}
+
+.memory-card:active {
+  transform: scale(0.97);
+}
+
+.memory-card.gekozen {
+  border-color: #ff9f1c;
+  box-shadow: 0 0 0 6px rgba(255,159,28,0.28);
+}
+
+.memory-card.goed {
+  border-color: #16a034;
+  box-shadow: 0 0 0 6px rgba(22,160,52,0.22);
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+.memory-card.fout {
+  border-color: #e11422;
+  box-shadow: 0 0 0 6px rgba(225,20,34,0.22);
+}
+
+.card-img-wrap {
+  width: 100%;
+  height: 270px;
+  background: #f4f4f4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  background: white;
+}
+
+.memory-card.dicht .card-img {
+  opacity: 0;
+}
+
+.memory-card.dicht .card-img-wrap::before {
+  content: "🦁";
+  font-size: 90px;
+  position: absolute;
+}
+
+.herstart-zone {
+  text-align: center;
+  margin-top: 18px;
+}
+
+.herstart-knop {
+  border: none;
+  border-radius: 12px;
+  padding: 14px 42px;
+  font-size: 23px;
+  font-weight: bold;
+  color: white;
+  background: #ff7a1a;
+  box-shadow: 0 5px 0 #c95b0c;
+  cursor: pointer;
+}
+
+@media (max-width:1000px) {
+  .memory-grid {
+    grid-template-columns: repeat(3,1fr);
+  }
+
+  .card-img-wrap {
+    height: 220px;
+  }
+}
+
+@media (max-width:700px) {
+  .memory-grid {
+    grid-template-columns: repeat(2,1fr);
+  }
+
+  .header h1 {
+    font-size: 36px;
+  }
+
+  .header p {
+    font-size: 20px;
+  }
+
+  .opdracht {
+    font-size: 24px;
+  }
+
+  .card-img-wrap {
+    height: 190px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<button class="terug-knop" onclick="window.location.href='index.html'">
+  ← Terug naar start
+</button>
+
+<div class="header">
+  <h1>Vacht Memory</h1>
+  <p>Klik op een vacht en zoek daarna het juiste dier.</p>
+</div>
+
+<div class="level-zone">
+  <button class="level-knop actief" id="level1Btn">*</button>
+  <button class="level-knop" id="level2Btn">***</button>
+</div>
+
+<div class="scorebar">
+  <div class="score juist">Juist: <span id="juistScore">0</span></div>
+  <div class="score fout">Fout: <span id="foutScore">0</span></div>
+</div>
+
+<div class="spelkaart">
+  <div class="opdracht">Zoek de juiste paren</div>
+  <div class="feedback" id="feedback">Kies eerst een kaart.</div>
+  <div class="memory-grid" id="memoryGrid"></div>
+
+  <div class="herstart-zone">
+    <button class="herstart-knop" onclick="startSpel()">Opnieuw starten</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+const dieren = [
+  {
+    naam: "Giraf",
+    vachtFoto: "images/giraffehuid.png",
+    dierFoto: "images/giraffe.png"
+  },
+  {
+    naam: "Luipaard",
+    vachtFoto: "images/luipaardhuid.png",
+    dierFoto: "images/luipaard.png"
+  },
+  {
+    naam: "Olifant",
+    vachtFoto: "images/olifanthuid.png",
+    dierFoto: "images/olifant.png"
+  },
+  {
+    naam: "Zebra",
+    vachtFoto: "images/zebrahuid.png",
+    dierFoto: "images/zebra.png"
+  },
+  {
+    naam: "Tijger",
+    vachtFoto: "images/tijgerhuid.png",
+    dierFoto: "images/tijger.png"
+  },
+  {
+    naam: "Maki",
+    vachtFoto: "images/makihuid.png",
+    dierFoto: "images/maki.png"
+  },
+  {
+    naam: "Chimpansee",
+    vachtFoto: "images/chimp.png",
+    dierFoto: "images/chimphuid.png"
+  },
+      {
+    naam: "Flamingo",
+    vachtFoto: "images/flamingo.png",
+    dierFoto: "images/flamingohuid.png"
+  },
+    {
+        naam: "Leeuw",
+    vachtFoto: "images/leeuw.png",
+    dierFoto: "images/leeuwhuid.png"
+  },
+    {
+            naam: "Nijlpaard",
+    vachtFoto: "images/nijlpaard.png",
+    dierFoto: "images/nijlpaardhuid.png"
+  },
+        {
+            naam: "Struisvogel",
+    vachtFoto: "images/struisvogel.png",
+    dierFoto: "images/struisvogelhuid.png"
+  },
+  {
+    naam: "Krokodil",
+    vachtFoto: "images/krokodilhuid.png",
+    dierFoto: "images/krokodil.png"
+  }
+];
+
+let eersteKaart = null;
+let tweedeKaart = null;
+let juistAantal = 0;
+let foutAantal = 0;
+let gevondenParen = 0;
+let bezig = false;
+let moeilijkMode = false;
+
+const memoryGrid = document.getElementById("memoryGrid");
+const feedback = document.getElementById("feedback");
+const juistScore = document.getElementById("juistScore");
+const foutScore = document.getElementById("foutScore");
+const level1Btn = document.getElementById("level1Btn");
+const level2Btn = document.getElementById("level2Btn");
+
+level1Btn.addEventListener("click", () => {
+  moeilijkMode = false;
+  level1Btn.classList.add("actief");
+  level2Btn.classList.remove("actief");
+  startSpel();
+});
+
+level2Btn.addEventListener("click", () => {
+  moeilijkMode = true;
+  level2Btn.classList.add("actief");
+  level1Btn.classList.remove("actief");
+  startSpel();
+});
+
+function schudArray(array) {
+  return [...array].sort(() => Math.random() - 0.5);
+}
+
+function startSpel() {
+  eersteKaart = null;
+  tweedeKaart = null;
+  juistAantal = 0;
+  foutAantal = 0;
+  gevondenParen = 0;
+  bezig = false;
+
+  juistScore.textContent = 0;
+  foutScore.textContent = 0;
+
+  feedback.textContent = moeilijkMode
+    ? "Onthoud waar de kaarten liggen."
+    : "Kies eerst een kaart.";
+
+  feedback.style.color = "#0c2d4a";
+
+  const kaarten = [];
+
+const dierenVoorDitLevel = moeilijkMode
+  ? schudArray(dieren).slice(0, 6)
+  : dieren;
+
+dierenVoorDitLevel.forEach(dier => {
+    kaarten.push({
+      id: dier.naam,
+      type: "vacht",
+      img: dier.vachtFoto
+    });
+
+    kaarten.push({
+      id: dier.naam,
+      type: "dier",
+      img: dier.dierFoto
+    });
+  });
+
+  toonKaarten(schudArray(kaarten));
+
+  if (moeilijkMode) {
+    document.querySelectorAll(".memory-card").forEach(kaart => {
+      kaart.classList.remove("dicht");
+    });
+
+    setTimeout(() => {
+      document.querySelectorAll(".memory-card").forEach(kaart => {
+        if (!kaart.classList.contains("goed")) {
+          kaart.classList.add("dicht");
+        }
+      });
+
+      feedback.textContent = "Kies twee kaarten die samen horen.";
+    }, 3000);
+  }
+}
+
+function toonKaarten(kaarten) {
+  memoryGrid.innerHTML = "";
+
+  kaarten.forEach(kaartData => {
+    const kaart = document.createElement("button");
+    kaart.className = "memory-card";
+
+    kaart.dataset.id = kaartData.id;
+    kaart.dataset.type = kaartData.type;
+
+    kaart.innerHTML = `
+      <div class="card-img-wrap">
+        <img class="card-img" src="${kaartData.img}" alt="${kaartData.id}">
+      </div>
+    `;
+
+    kaart.addEventListener("click", () => klikKaart(kaart));
+    memoryGrid.appendChild(kaart);
+  });
+}
+
+function klikKaart(kaart) {
+  if (bezig) return;
+  if (kaart.classList.contains("goed")) return;
+  if (kaart === eersteKaart) return;
+
+  kaart.classList.remove("dicht");
+  kaart.classList.add("gekozen");
+
+  if (!eersteKaart) {
+    eersteKaart = kaart;
+    feedback.textContent = "Kies nu de tweede kaart.";
+    feedback.style.color = "#0c2d4a";
+    return;
+  }
+
+  tweedeKaart = kaart;
+  bezig = true;
+
+  const zelfdeDier = eersteKaart.dataset.id === tweedeKaart.dataset.id;
+  const anderType = eersteKaart.dataset.type !== tweedeKaart.dataset.type;
+
+  if (zelfdeDier && anderType) {
+    juistAantal++;
+    gevondenParen++;
+
+    juistScore.textContent = juistAantal;
+
+    eersteKaart.classList.remove("gekozen");
+    tweedeKaart.classList.remove("gekozen");
+
+    eersteKaart.classList.add("goed");
+    tweedeKaart.classList.add("goed");
+
+    feedback.textContent = "Goed zo!";
+    feedback.style.color = "#17843b";
+
+    eersteKaart = null;
+    tweedeKaart = null;
+    bezig = false;
+
+const totaalParen = moeilijkMode ? 6 : dieren.length;
+
+if (gevondenParen === totaalParen) {
+  feedback.textContent = "Alles gevonden! Goed gedaan!";
+}
+
+  } else {
+    foutAantal++;
+    foutScore.textContent = foutAantal;
+
+    eersteKaart.classList.add("fout");
+    tweedeKaart.classList.add("fout");
+
+    feedback.textContent = "Bijna! Probeer opnieuw.";
+    feedback.style.color = "#c0392b";
+
+    setTimeout(() => {
+      eersteKaart.classList.remove("gekozen", "fout");
+      tweedeKaart.classList.remove("gekozen", "fout");
+
+      if (moeilijkMode) {
+        eersteKaart.classList.add("dicht");
+        tweedeKaart.classList.add("dicht");
+      }
+
+      eersteKaart = null;
+      tweedeKaart = null;
+      bezig = false;
+
+      feedback.textContent = moeilijkMode
+        ? "Kies twee kaarten die samen horen."
+        : "Kies eerst een kaart.";
+
+      feedback.style.color = "#0c2d4a";
+    }, 900);
+  }
+}
+
+startSpel();
+</script>
+
+</body>
+</html>

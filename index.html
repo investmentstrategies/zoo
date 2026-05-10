@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>Dierentuin Spelletjes</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #dff6ff, #fff7d6, #eaffdf);
+  min-height: 100vh;
+  color: #17324d;
+}
+
+.app {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.scherm {
+  display: none;
+}
+
+.scherm.actief {
+  display: block;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 42px;
+}
+
+.header p {
+  font-size: 22px;
+  margin: 10px 0 0;
+}
+
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  margin-top: 30px;
+}
+
+.home-kaart {
+  border: none;
+  border-radius: 32px;
+  min-height: 280px;
+  padding: 24px;
+  color: #17324d;
+  cursor: pointer;
+  box-shadow: 0 12px 28px rgba(0,0,0,0.16);
+  transition: 0.2s ease;
+  text-align: center;
+}
+
+.home-kaart:active {
+  transform: scale(0.97);
+}
+
+.home-kaart .icoon {
+  font-size: 76px;
+  margin-bottom: 16px;
+}
+
+.home-kaart h2 {
+  font-size: 30px;
+  margin: 0 0 12px;
+}
+
+.home-kaart p {
+  font-size: 20px;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.geluid-kaart {
+  background: linear-gradient(135deg, #9be7ff, #ffffff);
+}
+
+.memory-kaart {
+  background: linear-gradient(135deg, #ffd6a5, #ffffff);
+}
+
+.beweeg-kaart {
+  background: linear-gradient(135deg, #caffbf, #ffffff);
+}
+
+.terug-knop {
+  border: none;
+  border-radius: 18px;
+  padding: 12px 22px;
+  font-size: 19px;
+  font-weight: bold;
+  color: white;
+  background: #005b79;
+  cursor: pointer;
+  margin-bottom: 18px;
+}
+
+.scorebar {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 22px 0;
+}
+
+.score {
+  background: white;
+  border-radius: 20px;
+  padding: 14px 26px;
+  font-size: 24px;
+  font-weight: bold;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+}
+
+.juist {
+  color: #17843b;
+}
+
+.fout {
+  color: #c0392b;
+}
+
+.spelkaart {
+  background: white;
+  border-radius: 30px;
+  padding: 26px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.16);
+}
+
+.geluid-zone {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.geluid-knop {
+  width: 300px;
+  height: 95px;
+  border: none;
+  border-radius: 30px;
+  font-size: 28px;
+  font-weight: bold;
+  color: white;
+  background: linear-gradient(135deg, #0077b6, #00b4d8);
+  box-shadow: 0 8px 0 #005f8c;
+  cursor: pointer;
+}
+
+.geluid-knop:active {
+  transform: translateY(5px);
+  box-shadow: 0 3px 0 #005f8c;
+}
+
+.dieren-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 14px;
+}
+
+.dier-knop {
+  background: #ffffff;
+  border: 4px solid #d9ecf5;
+  border-radius: 24px;
+  min-height: 142px;
+  font-size: 19px;
+  font-weight: bold;
+  color: #17324d;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.10);
+  transition: 0.15s ease;
+  padding: 10px 6px;
+}
+
+.dier-knop span.emoji {
+  display: block;
+  font-size: 58px;
+  margin-bottom: 8px;
+}
+
+.dier-knop:active {
+  transform: scale(0.96);
+}
+
+.goed {
+  border-color: #24a148;
+  background: #eaffef;
+}
+
+.verkeerd {
+  border-color: #d93025;
+  background: #ffecec;
+}
+
+.feedback {
+  text-align: center;
+  min-height: 44px;
+  margin-top: 20px;
+  font-size: 29px;
+  font-weight: bold;
+}
+
+.volgende-zone {
+  text-align: center;
+  margin-top: 18px;
+}
+
+.volgende-knop {
+  border: none;
+  border-radius: 22px;
+  padding: 16px 34px;
+  font-size: 24px;
+  font-weight: bold;
+  color: white;
+  background: #ff9f1c;
+  box-shadow: 0 6px 0 #c87300;
+  cursor: pointer;
+}
+
+.volgende-knop:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #c87300;
+}
+
+.placeholder {
+  background: white;
+  border-radius: 30px;
+  padding: 40px;
+  text-align: center;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.16);
+}
+
+.placeholder .groot {
+  font-size: 90px;
+}
+
+.placeholder h2 {
+  font-size: 34px;
+  margin: 16px 0 10px;
+}
+
+.placeholder p {
+  font-size: 22px;
+  margin: 0;
+}
+
+.verborgen {
+  display: none;
+}
+
+/* CUSTOM CARTOON ANIMALS */
+.cartoon-wrap {
+  width: 82px;
+  height: 74px;
+  margin: 0 auto 8px;
+  position: relative;
+}
+
+/* HYENA */
+.hyena-icon .body {
+  position: absolute;
+  width: 64px;
+  height: 34px;
+  left: 9px;
+  top: 24px;
+  background: #caa16b;
+  border: 3px solid #543b26;
+  border-radius: 20px 20px 16px 16px;
+}
+
+.hyena-icon .head {
+  position: absolute;
+  width: 32px;
+  height: 28px;
+  left: 3px;
+  top: 15px;
+  background: #caa16b;
+  border: 3px solid #543b26;
+  border-radius: 45% 45% 50% 50%;
+}
+
+.hyena-icon .ear {
+  position: absolute;
+  width: 15px;
+  height: 18px;
+  background: #8b5a35;
+  border: 3px solid #543b26;
+  top: 4px;
+  clip-path: polygon(50% 0, 0 100%, 100% 100%);
+}
+
+.hyena-icon .ear.left {
+  left: 4px;
+}
+
+.hyena-icon .ear.right {
+  left: 22px;
+}
+
+.hyena-icon .snout {
+  position: absolute;
+  width: 18px;
+  height: 12px;
+  left: 2px;
+  top: 31px;
+  background: #f1d0a5;
+  border: 2px solid #543b26;
+  border-radius: 12px;
+}
+
+.hyena-icon .nose {
+  position: absolute;
+  width: 7px;
+  height: 6px;
+  left: 1px;
+  top: 33px;
+  background: #111;
+  border-radius: 50%;
+}
+
+.hyena-icon .eye {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background: #111;
+  border-radius: 50%;
+  left: 22px;
+  top: 25px;
+}
+
+.hyena-icon .mane {
+  position: absolute;
+  width: 48px;
+  height: 13px;
+  left: 22px;
+  top: 17px;
+  background: repeating-linear-gradient(
+    90deg,
+    #2d241c 0 6px,
+    transparent 6px 12px
+  );
+  border-radius: 12px 12px 0 0;
+}
+
+.hyena-icon .spot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: #2b2119;
+  border-radius: 50%;
+  z-index: 3;
+}
+
+.hyena-icon .s1 { left: 31px; top: 33px; }
+.hyena-icon .s2 { left: 45px; top: 29px; }
+.hyena-icon .s3 { left: 57px; top: 38px; }
+.hyena-icon .s4 { left: 40px; top: 46px; }
+.hyena-icon .s5 { left: 64px; top: 28px; }
+
+.hyena-icon .leg {
+  position: absolute;
+  width: 8px;
+  height: 20px;
+  background: #8b5a35;
+  border: 2px solid #543b26;
+  top: 51px;
+  border-radius: 6px;
+}
+
+.hyena-icon .l1 { left: 22px; }
+.hyena-icon .l2 { left: 58px; }
+
+.hyena-icon .tail {
+  position: absolute;
+  width: 20px;
+  height: 10px;
+  right: 1px;
+  top: 31px;
+  background: #543b26;
+  border-radius: 10px;
+  transform: rotate(-18deg);
+}
+
+/* MAKI - RINGSTAARTMAKI */
+.maki-icon .tail {
+  position: absolute;
+  width: 20px;
+  height: 70px;
+  right: 2px;
+  top: 0px;
+  border-radius: 18px;
+  background: repeating-linear-gradient(
+    to bottom,
+    #111 0 9px,
+    #f7f7f7 9px 18px
+  );
+  border: 3px solid #111;
+  transform: rotate(-18deg);
+}
+
+.maki-icon .body {
+  position: absolute;
+  width: 48px;
+  height: 42px;
+  left: 18px;
+  top: 28px;
+  background: #b7b7b7;
+  border: 3px solid #333;
+  border-radius: 22px 22px 16px 16px;
+}
+
+.maki-icon .belly {
+  position: absolute;
+  width: 24px;
+  height: 28px;
+  left: 30px;
+  top: 37px;
+  background: #f2f2f2;
+  border-radius: 20px;
+}
+
+.maki-icon .head {
+  position: absolute;
+  width: 42px;
+  height: 38px;
+  left: 18px;
+  top: 4px;
+  background: #dadada;
+  border: 3px solid #333;
+  border-radius: 50%;
+}
+
+.maki-icon .ear {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: #f2f2f2;
+  border: 3px solid #333;
+  border-radius: 50%;
+  top: 8px;
+}
+
+.maki-icon .ear.left {
+  left: 10px;
+}
+
+.maki-icon .ear.right {
+  left: 53px;
+}
+
+.maki-icon .eye-patch {
+  position: absolute;
+  width: 15px;
+  height: 19px;
+  background: #111;
+  border-radius: 50%;
+  top: 16px;
+}
+
+.maki-icon .eye-patch.left {
+  left: 25px;
+}
+
+.maki-icon .eye-patch.right {
+  left: 41px;
+}
+
+.maki-icon .eye {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background: white;
+  border-radius: 50%;
+  top: 22px;
+  z-index: 3;
+}
+
+.maki-icon .eye.left {
+  left: 30px;
+}
+
+.maki-icon .eye.right {
+  left: 46px;
+}
+
+.maki-icon .snout {
+  position: absolute;
+  width: 18px;
+  height: 12px;
+  left: 31px;
+  top: 29px;
+  background: #ffffff;
+  border: 2px solid #333;
+  border-radius: 12px;
+}
+
+.maki-icon .nose {
+  position: absolute;
+  width: 7px;
+  height: 5px;
+  left: 36px;
+  top: 30px;
+  background: #111;
+  border-radius: 50%;
+  z-index: 3;
+}
+
+@media (max-width: 1050px) {
+  .dieren-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .home-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dieren-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .home-kaart {
+    min-height: 210px;
+  }
+}
+
+@media (max-width: 650px) {
+  .dieren-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .header h1 {
+    font-size: 32px;
+  }
+
+  .header p {
+    font-size: 19px;
+  }
+
+  .geluid-knop {
+    width: 100%;
+  }
+}
+
+@media (max-width: 470px) {
+  .dieren-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<section id="homeScherm" class="scherm actief">
+  <div class="header">
+    <h1>Dierentuin Spelletjes</h1>
+    <p>Kies een spel en ontdek de dieren.</p>
+  </div>
+
+  <div class="home-grid">
+    <button class="home-kaart geluid-kaart" onclick="toonScherm('geluidScherm')">
+      <div class="icoon">🔊</div>
+      <h2>Welk dier hoor je?</h2>
+      <p>Luister naar het geluid en kies het juiste dier.</p>
+    </button>
+
+<button class="home-kaart memory-kaart" onclick="window.location.href='memory.html'">      <div class="icoon">🃏</div>
+      <h2>Vacht memory</h2>
+      <p>Zoek het dier dat past bij de juiste huid of vacht.</p>
+    </button>
+
+    <button class="home-kaart beweeg-kaart" onclick="toonScherm('beweegScherm')">
+      <div class="icoon">🐾</div>
+      <h2>Hoe beweegt het dier?</h2>
+      <p>Springt, kruipt, loopt of slingert het dier?</p>
+    </button>
+  </div>
+</section>
+
+<section id="geluidScherm" class="scherm">
+  <button class="terug-knop" onclick="toonScherm('homeScherm')">← Terug naar start</button>
+
+  <div class="header">
+    <h1>Welk dier hoor je?</h1>
+    <p>Druk op de knop, luister goed en kies het juiste dier.</p>
+  </div>
+
+  <div class="scorebar">
+    <div class="score juist">Juist: <span id="juistScore">0</span></div>
+    <div class="score fout">Fout: <span id="foutScore">0</span></div>
+  </div>
+
+  <div class="spelkaart">
+    <div class="geluid-zone">
+      <button class="geluid-knop" id="geluidKnop">Geluid afspelen</button>
+    </div>
+
+    <div class="dieren-grid" id="dierenGrid"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="volgende-zone">
+      <button class="volgende-knop verborgen" id="volgendeKnop">Volgend geluid</button>
+    </div>
+  </div>
+</section>
+
+<section id="memoryScherm" class="scherm">
+  <button class="terug-knop" onclick="toonScherm('homeScherm')">← Terug naar start</button>
+
+  <div class="placeholder">
+    <div class="groot">🃏</div>
+    <h2>Vacht memory</h2>
+    <p>Dit spel maken we straks verder.</p>
+  </div>
+</section>
+
+<section id="beweegScherm" class="scherm">
+  <button class="terug-knop" onclick="toonScherm('homeScherm')">← Terug naar start</button>
+
+  <div class="placeholder">
+    <div class="groot">🐾</div>
+    <h2>Hoe beweegt het dier?</h2>
+    <p>Dit spel maken we straks verder.</p>
+  </div>
+</section>
+
+</div>
+
+<script>
+const dieren = [
+  { naam: "Uil", emoji: "🦉", audio: "sounds/owl.wav" },
+  { naam: "Wolf", emoji: "🐺", audio: "sounds/wolf.wav" },
+  { naam: "Tijger", emoji: "🐯", audio: "sounds/tiger.wav" },
+  { naam: "Leeuw", emoji: "🦁", audio: "sounds/lion.wav" },
+  { naam: "Olifant", emoji: "🐘", audio: "sounds/elephant.wav" },
+  { naam: "Giraf", emoji: "🦒", audio: "sounds/giraffe.wav" },
+  { naam: "Maki", custom: "maki", audio: "sounds/maki.wav" },
+  { naam: "Chimpansee", emoji: "🦧", audio: "sounds/chimpansee.wav" },
+  { naam: "Koala", emoji: "🐨", audio: "sounds/koala.wav" },
+  { naam: "Cheetah", emoji: "🐆", audio: "sounds/cheetah.wav" },
+  { naam: "Kameel", emoji: "🐪", audio: "sounds/camel.wav" },
+  { naam: "Kikker", emoji: "🐸", audio: "sounds/frog.wav" },
+  { naam: "Krokodil", emoji: "🐊", audio: "sounds/crocodile.wav" },
+  { naam: "Zebra", emoji: "🦓", audio: "sounds/zebra.wav" },
+  { naam: "Otter", emoji: "🦦", audio: "sounds/otter.wav" },
+  { naam: "Hyena", custom: "hyena", audio: "sounds/hyena.wav" },
+  { naam: "Luiaard", emoji: "🦥", audio: "sounds/sloth.wav" }
+];
+
+let huidigDier = null;
+let huidigGeluid = null;
+let juistAantal = 0;
+let foutAantal = 0;
+let beantwoord = false;
+
+const dierenGrid = document.getElementById("dierenGrid");
+const geluidKnop = document.getElementById("geluidKnop");
+const volgendeKnop = document.getElementById("volgendeKnop");
+const feedback = document.getElementById("feedback");
+const juistScore = document.getElementById("juistScore");
+const foutScore = document.getElementById("foutScore");
+
+function toonScherm(schermId) {
+  document.querySelectorAll(".scherm").forEach(scherm => {
+    scherm.classList.remove("actief");
+  });
+
+  document.getElementById(schermId).classList.add("actief");
+
+  if (huidigGeluid) {
+    huidigGeluid.pause();
+    huidigGeluid.currentTime = 0;
+  }
+}
+
+function schudArray(array) {
+  return [...array].sort(() => Math.random() - 0.5);
+}
+
+function maakDierIcoon(dier) {
+  if (dier.custom === "hyena") {
+    return `
+      <div class="cartoon-wrap hyena-icon">
+        <div class="mane"></div>
+        <div class="ear left"></div>
+        <div class="ear right"></div>
+        <div class="body"></div>
+        <div class="head"></div>
+        <div class="snout"></div>
+        <div class="nose"></div>
+        <div class="eye"></div>
+        <div class="spot s1"></div>
+        <div class="spot s2"></div>
+        <div class="spot s3"></div>
+        <div class="spot s4"></div>
+        <div class="spot s5"></div>
+        <div class="leg l1"></div>
+        <div class="leg l2"></div>
+        <div class="tail"></div>
+      </div>
+    `;
+  }
+
+  if (dier.custom === "maki") {
+    return `
+      <div class="cartoon-wrap maki-icon">
+        <div class="tail"></div>
+        <div class="body"></div>
+        <div class="belly"></div>
+        <div class="ear left"></div>
+        <div class="ear right"></div>
+        <div class="head"></div>
+        <div class="eye-patch left"></div>
+        <div class="eye-patch right"></div>
+        <div class="eye left"></div>
+        <div class="eye right"></div>
+        <div class="snout"></div>
+        <div class="nose"></div>
+      </div>
+    `;
+  }
+
+  return `<span class="emoji">${dier.emoji}</span>`;
+}
+
+function startNieuweRonde() {
+  beantwoord = false;
+  feedback.textContent = "";
+  volgendeKnop.classList.add("verborgen");
+
+  huidigDier = dieren[Math.floor(Math.random() * dieren.length)];
+  huidigGeluid = new Audio(huidigDier.audio);
+  huidigGeluid.preload = "auto";
+
+  toonDieren(schudArray(dieren));
+}
+
+function toonDieren(lijst) {
+  dierenGrid.innerHTML = "";
+
+  lijst.forEach(dier => {
+    const knop = document.createElement("button");
+    knop.className = "dier-knop";
+
+    knop.innerHTML = `
+      ${maakDierIcoon(dier)}
+      ${dier.naam}
+    `;
+
+    knop.addEventListener("click", () => {
+      if (beantwoord) return;
+
+      beantwoord = true;
+
+      if (dier.naam === huidigDier.naam) {
+        juistAantal++;
+        juistScore.textContent = juistAantal;
+        knop.classList.add("goed");
+        feedback.textContent = "Goed zo!";
+        feedback.style.color = "#17843b";
+      } else {
+        foutAantal++;
+        foutScore.textContent = foutAantal;
+        knop.classList.add("verkeerd");
+        feedback.textContent = "Bijna! Het juiste dier was: " + huidigDier.naam;
+        feedback.style.color = "#c0392b";
+
+        document.querySelectorAll(".dier-knop").forEach(andereKnop => {
+          if (andereKnop.textContent.includes(huidigDier.naam)) {
+            andereKnop.classList.add("goed");
+          }
+        });
+      }
+
+      volgendeKnop.classList.remove("verborgen");
+    });
+
+    dierenGrid.appendChild(knop);
+  });
+}
+
+geluidKnop.addEventListener("click", () => {
+  if (!huidigGeluid) return;
+
+  huidigGeluid.pause();
+  huidigGeluid.currentTime = 0;
+
+  huidigGeluid.play().catch(() => {
+    feedback.textContent = "Het geluid kon niet afgespeeld worden.";
+    feedback.style.color = "#c0392b";
+  });
+});
+
+volgendeKnop.addEventListener("click", () => {
+  if (huidigGeluid) {
+    huidigGeluid.pause();
+    huidigGeluid.currentTime = 0;
+  }
+
+  startNieuweRonde();
+});
+
+startNieuweRonde();
+</script>
+
+</body>
+</html>
